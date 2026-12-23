@@ -2,15 +2,15 @@
 import PackageDescription
 
 let package = Package(
-    name: "ProjectDesk",
+    name: "Wristcrew",
     platforms: [.macOS(.v13)],
     products: [
-        .library(name: "DeskCore", targets: ["DeskCore"]),
-        .executable(name: "DeskDemo", targets: ["DeskDemo"])
+        .library(name: "WristcrewCore", targets: ["WristcrewCore"]),
+        .executable(name: "WristcrewDemo", targets: ["WristcrewDemo"])
     ],
     targets: [
-        .target(name: "DeskCore"),
-        .executableTarget(name: "DeskDemo", dependencies: ["DeskCore"]),
-        .testTarget(name: "DeskCoreTests", dependencies: ["DeskCore"])
+        .target(name: "WristcrewCore"),
+        .executableTarget(name: "WristcrewDemo", dependencies: ["WristcrewCore"]),
+        .testTarget(name: "WristcrewCoreTests", dependencies: ["WristcrewCore"])
     ]
 )
