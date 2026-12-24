@@ -14,9 +14,12 @@ jobs:
           cd check
           xcrun simctl list devices available
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys,re; d=json.load(sys.stdin)['devices']; r=[k for k in d if re.search(r'iOS-27-2', k) and d[k]][:1] or [k for k in d if 'iOS-27' in k and d[k]]; c=[x for k in r for x in d[k] if 'iPhone' in x['name']]; print((r, c[0]['name']), file=sys.stderr); print(c[0]['udid'])")
-          xcodebuild test -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -resultBundlePath out.xcresult 2>&1 | tee full.log | grep -E "RESULT|Test Case|error:|SUCCEEDED|FAILED"
+          xcrun simctl bootstatus "$ID" -b; sleep 60
+          xcodebuild build-for-testing -quiet -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -derivedDataPath dd
+          xcrun simctl install "$ID" dd/Build/Products/Debug-iphonesimulator/Wristcrew.app; xcrun simctl launch "$ID" dev.example.phrasecheck; sleep 30; xcrun simctl io "$ID" screenshot first.png
+          xcodebuild test-without-building -derivedDataPath dd -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -resultBundlePath out.xcresult 2>&1 | tee full.log | grep -E "RESULT|Test Case|error:|SUCCEEDED|FAILED"
       - if: always()
         run: cd check; xcrun xcresulttool export attachments --path out.xcresult --output-path shots || true
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: shots, path: "check/shots\ncheck/full.log" }
+        with: { name: shots, path: "check/shots\ncheck/first.png\ncheck/full.log" }
