@@ -1,0 +1,18 @@
+name: SwipeCheck
+options: { bundleIdPrefix: dev.example, deploymentTarget: { iOS: "26.0" } }
+targets:
+  SwipeCheck:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0", INFOPLIST_KEY_UILaunchScreen_Generation: YES } }
+  SwipeCheckUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: SwipeCheck }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0", TEST_TARGET_NAME: SwipeCheck } }
+schemes:
+  SwipeCheck:
+    build: { targets: { SwipeCheck: all } }
+    test: { targets: [SwipeCheckUITests] }
