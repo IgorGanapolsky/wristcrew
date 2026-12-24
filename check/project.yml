@@ -1,0 +1,24 @@
+name: PhraseCheck
+options: { bundleIdPrefix: dev.example, deploymentTarget: { iOS: "27.0" } }
+targets:
+  PhraseCheck:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings: { base: { SWIFT_VERSION: "5.0", PRODUCT_NAME: Wristcrew, PRODUCT_MODULE_NAME: PhraseCheck, PRODUCT_BUNDLE_IDENTIFIER: dev.example.phrasecheck } }
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Wristcrew
+        INAlternativeAppNames: [{ INAlternativeAppName: Wrist Crew }, { INAlternativeAppName: Crew }]
+        UILaunchScreen: {}
+  PhraseCheckUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{ target: PhraseCheck }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0", TEST_TARGET_NAME: PhraseCheck } }
+schemes:
+  PhraseCheck:
+    build: { targets: { PhraseCheck: all } }
+    test: { targets: [PhraseCheckUITests] }

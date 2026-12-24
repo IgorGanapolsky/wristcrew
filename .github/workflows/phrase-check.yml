@@ -1,0 +1,21 @@
+name: Phrase check
+on: { push: { branches: [claude/crew-phrase-check] } }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: ls /Applications | grep Xcode; xcodebuild -version; xcrun simctl list runtimes
+      - run: brew install --quiet xcodegen && cd check && xcodegen generate --quiet
+      - name: Test
+        run: |
+          cd check
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; r=sorted((k for k in d if 'iOS' in k and any('iPhone' in x['name'] for x in d[k])), key=lambda k:[int(n) for n in k.split('iOS-')[1].split('-')])[-1]; print(r, file=sys.stderr); print(next(x['udid'] for x in d[r] if 'iPhone' in x['name'] and 'Pro' in x['name']))")
+          xcodebuild test -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -resultBundlePath out.xcresult 2>&1 | tee full.log | grep -E "RESULT|Test Case|error:|SUCCEEDED|FAILED"
+      - if: always()
+        run: cd check; xcrun xcresulttool export attachments --path out.xcresult --output-path shots || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: "check/shots\ncheck/full.log" }
