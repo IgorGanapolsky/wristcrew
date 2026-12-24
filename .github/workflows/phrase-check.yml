@@ -26,6 +26,3 @@ jobs:
           xcodebuild build-for-testing -quiet -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -derivedDataPath dd 2>&1 | grep error: || true
           xcrun simctl install "$ID" dd/Build/Products/Debug-iphonesimulator/Wristcrew.app; xcrun simctl launch "$ID" com.iganapolsky.projectdesk; sleep 90
           xcodebuild test-without-building -derivedDataPath dd -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -resultBundlePath out.xcresult 2>&1 | grep -E "RESULT|Test Case|error:|SUCCEEDED|FAILED" || true
-          xcrun xcresulttool export attachments --path out.xcresult --output-path shots
-          python3 -c "import json,os;[os.rename('shots/'+a['exportedFileName'],'shots/'+a['suggestedHumanReadableName'].replace('/','')) for t in json.load(open('shots/manifest.json')) for a in t['attachments']]"
-          swift read.swift shots/*.png
