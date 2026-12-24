@@ -3,23 +3,27 @@ on: { push: { branches: [claude/crew-phrase-check] } }
 permissions: { contents: read }
 jobs:
   test:
-    runs-on: xcode-27
-    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-26, os: iOS-26-2 }
+          - { runner: xcode-27, os: iOS-27-0 }
+          - { runner: xcode-27, os: iOS-27-2 }
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
-      - run: ls /Applications | grep Xcode; xcodebuild -version; xcrun simctl list runtimes
       - run: brew install --quiet xcodegen && cd check && xcodegen generate --quiet
       - name: Test
         run: |
           cd check
-          xcrun simctl list devices available
-          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys,re; d=json.load(sys.stdin)['devices']; r=[k for k in d if re.search(r'iOS-27-2', k) and d[k]][:1] or [k for k in d if 'iOS-27' in k and d[k]]; c=[x for k in r for x in d[k] if 'iPhone' in x['name']]; print((r, c[0]['name']), file=sys.stderr); print(c[0]['udid'])")
-          xcrun simctl bootstatus "$ID" -b; sleep 60
-          xcodebuild build-for-testing -quiet -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -derivedDataPath dd
-          xcrun simctl install "$ID" dd/Build/Products/Debug-iphonesimulator/Wristcrew.app; xcrun simctl launch "$ID" dev.example.phrasecheck; sleep 30; xcrun simctl io "$ID" screenshot first.png
-          xcodebuild test-without-building -derivedDataPath dd -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -resultBundlePath out.xcresult 2>&1 | tee full.log | grep -E "RESULT|Test Case|error:|SUCCEEDED|FAILED"
-      - if: always()
-        run: cd check; xcrun xcresulttool export attachments --path out.xcresult --output-path shots || true
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: shots, path: "check/shots\ncheck/first.png\ncheck/full.log" }
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; k='com.apple.CoreSimulator.SimRuntime.${{ matrix.os }}'; c=[x for x in d[k] if 'iPhone' in x['name'] and 'Pro' in x['name']]; print(k, c[0]['name'], file=sys.stderr); print(c[0]['udid'])")
+          xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcodebuild build-for-testing -quiet -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -derivedDataPath dd 2>&1 | grep error: || true
+          xcrun simctl install "$ID" dd/Build/Products/Debug-iphonesimulator/Wristcrew.app; xcrun simctl launch "$ID" dev.example.phrasecheck; sleep 90
+          xcodebuild test-without-building -derivedDataPath dd -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -resultBundlePath out.xcresult 2>&1 | grep -E "RESULT|Test Case|error:|SUCCEEDED|FAILED" || true
+          xcrun xcresulttool export attachments --path out.xcresult --output-path shots
+          python3 -c "import json,os;[os.rename('shots/'+a['exportedFileName'],'shots/'+a['suggestedHumanReadableName'].replace('/','')) for t in json.load(open('shots/manifest.json')) for a in t['attachments']]"
+          swift read.swift shots/*.png

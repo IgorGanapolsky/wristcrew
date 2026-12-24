@@ -1,5 +1,5 @@
 name: PhraseCheck
-options: { bundleIdPrefix: dev.example, deploymentTarget: { iOS: "27.0" } }
+options: { bundleIdPrefix: dev.example, deploymentTarget: { iOS: "26.0" } }
 targets:
   PhraseCheck:
     type: application

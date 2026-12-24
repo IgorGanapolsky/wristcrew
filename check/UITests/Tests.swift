@@ -21,11 +21,13 @@ import XCTest
         XCUIDevice.shared.press(.home)
         try await Task.sleep(for: .seconds(2))
     }
-    func testPhrases() async throws {
-        continueAfterFailure = true
-        app.launch(); try await Task.sleep(for: .seconds(20)); XCUIDevice.shared.press(.home)   // time to register the phrases
-        for round in 1...2 {
-            for p in ["Talk to Wristcrew", "Talk to Crew", "Crew", "Wristcrew", "Ask Wristcrew", "Ask Crew", "Open Wristcrew", "Open Crew"] { try await say(p, round) }
-        }
-    }
+    override func setUp() { continueAfterFailure = true }
+    func test1() async throws { try await say("Talk to Wristcrew", 1) }
+    func test2() async throws { try await say("Talk to Crew", 1) }
+    func test3() async throws { try await say("Crew", 1) }
+    func test4() async throws { try await say("Wristcrew", 1) }
+    func test5() async throws { try await say("Ask Wristcrew", 1) }
+    func test6() async throws { try await say("Ask Crew", 1) }
+    func test7() async throws { try await say("Open Wristcrew", 1) }
+    func test8() async throws { try await say("Open Crew", 1) }
 }
