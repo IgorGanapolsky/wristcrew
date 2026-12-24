@@ -8,7 +8,6 @@ jobs:
       matrix:
         include:
           - { runner: macos-26, os: iOS-26-2 }
-          - { runner: xcode-27, os: iOS-27-0 }
           - { runner: xcode-27, os: iOS-27-2 }
     name: ${{ matrix.os }}
     runs-on: ${{ matrix.runner }}
@@ -21,8 +20,11 @@ jobs:
           cd check
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; k='com.apple.CoreSimulator.SimRuntime.${{ matrix.os }}'; c=[x for x in d[k] if 'iPhone' in x['name'] and 'Pro' in x['name']]; print(k, c[0]['name'], file=sys.stderr); print(c[0]['udid'])")
           xcrun simctl bootstatus "$ID" -b > /dev/null
+          for d in com.apple.assistant.support com.apple.assistant.backedup; do xcrun simctl spawn "$ID" defaults write $d "Assistant Enabled" -bool true; done
+          xcrun simctl spawn "$ID" defaults write com.apple.Siri HasSetupSiri -bool true
+          (cd file && python3 -m http.server 8765 --bind 127.0.0.1 > /dev/null 2>&1 &)
           xcodebuild build-for-testing -quiet -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -derivedDataPath dd 2>&1 | grep error: || true
-          xcrun simctl install "$ID" dd/Build/Products/Debug-iphonesimulator/Wristcrew.app; xcrun simctl launch "$ID" dev.example.phrasecheck; sleep 90
+          xcrun simctl install "$ID" dd/Build/Products/Debug-iphonesimulator/Wristcrew.app; xcrun simctl launch "$ID" com.iganapolsky.projectdesk; sleep 90
           xcodebuild test-without-building -derivedDataPath dd -project PhraseCheck.xcodeproj -scheme PhraseCheck -destination "id=$ID" -resultBundlePath out.xcresult 2>&1 | grep -E "RESULT|Test Case|error:|SUCCEEDED|FAILED" || true
           xcrun xcresulttool export attachments --path out.xcresult --output-path shots
           python3 -c "import json,os;[os.rename('shots/'+a['exportedFileName'],'shots/'+a['suggestedHumanReadableName'].replace('/','')) for t in json.load(open('shots/manifest.json')) for a in t['attachments']]"
