@@ -7,6 +7,7 @@ import XCTest
         app.terminate()
         let siri = XCUIDevice.shared.siriService
         siri.activate(voiceRecognitionText: phrase)
+        let asked = NSPredicate(format: "label CONTAINS[c] 'What do you need' OR value CONTAINS[c] 'What do you need'")
         var result = "nothing within 20 s"
         let end = ContinuousClock.now + .seconds(20)
         while ContinuousClock.now < end {
@@ -14,7 +15,7 @@ import XCTest
                 result = app.staticTexts["Talk started"].waitForExistence(timeout: 5) ? "TALK STARTED" : "only opened the app"
                 break
             }
-            if siri.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'What do you need' OR value CONTAINS[c] 'What do you need'")).firstMatch.exists { result = "ASKED FOR THE QUESTION"; break }
+            if siri.staticTexts.matching(asked).firstMatch.exists || siri.textViews.matching(asked).firstMatch.exists { result = "ASKED FOR THE QUESTION"; break }
             try await Task.sleep(for: .milliseconds(400))
         }
         let seen = (siri.staticTexts.allElementsBoundByIndex + siri.textViews.allElementsBoundByIndex).prefix(12).map { $0.label + "|" + String(describing: $0.value ?? "") }
