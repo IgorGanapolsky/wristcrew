@@ -14,6 +14,8 @@ Wristcrew is a voice assistant for iPhone and Apple Watch. Imagine asking whethe
 
 Wristcrew is not on the App Store. A small private test for iPhone is being prepared, and you can [join the waitlist](https://wristcrew-web-production.up.railway.app/#waitlist).
 
+**[Join the beta waitlist](https://wristcrew-web-production.up.railway.app)** (the app can't be installed yet).
+
 ## Try the conversation
 
 This public Swift demo simulates the exchange above with a fictional project. It runs offline in a terminal and needs no API key, microphone or Apple account. It was tested on macOS with Swift 6.4, and on Linux with Swift 6.0.
