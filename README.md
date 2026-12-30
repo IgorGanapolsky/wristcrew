@@ -12,7 +12,7 @@ Wristcrew is a voice assistant for iPhone and Apple Watch. Imagine asking whethe
 
 ## Crew Beta waitlist
 
-Wristcrew is not on the App Store. A small private test for iPhone is being prepared, and you can [join the waitlist](https://wristcrew-web-production.up.railway.app/#waitlist).
+Wristcrew is not on the App Store. A small private test for iPhone is being prepared, and you can [join the waitlist](https://wristcrew.app/#waitlist).
 
 ## Try the conversation
 
