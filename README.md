@@ -10,9 +10,9 @@ Wristcrew is a voice assistant for iPhone and Apple Watch. Imagine asking whethe
 > **Crew** Comet 1.4, build 42.  
 > **Update** Device tests passed. Comet 1.4 is ready.
 
-## Crew Beta waitlist
+## Wristcrew Beta waitlist
 
-Wristcrew is not on the App Store. A small private test for iPhone is being prepared, and you can [join the waitlist](https://wristcrew.app/#waitlist).
+Wristcrew Beta is in development for iPhone (planned first via TestFlight, then the App Store) and Mac, with Sign in with Apple, explicit consent, privacy controls, and per-user data isolation. Apple Watch support is planned. Neither app is on the App Store yet—[join the Wristcrew Beta waitlist](https://wristcrew.app/#waitlist).
 
 ## Try the conversation
 
